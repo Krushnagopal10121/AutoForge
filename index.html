@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoForge - Automobile Management & Spare Parts Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #0ea5e9;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        /* 3D Background Animation */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            perspective: 1000px;
+            overflow: hidden;
+        }
+        .grid {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            transform-style: preserve-3d;
+            animation: rotate 25s linear infinite;
+        }
+        .grid-line {
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            background: rgba(37, 99, 235, 0.1);
+            transform-style: preserve-3d;
+        }
+        .grid-line-horizontal {
+            position: absolute;
+            width: 1px;
+            height: 100%;
+            background: rgba(37, 99, 235, 0.1);
+            transform-style: preserve-3d;
+        }
+        @keyframes rotate {
+            0% {
+                transform: rotateX(15deg) rotateY(0deg);
+            }
+            100% {
+                transform: rotateX(15deg) rotateY(360deg);
+            }
+        }
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0) 70%);
+            animation: float 15s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+                opacity: 0.3;
+            }
+        }
+        /* Header Styles */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .logo:hover {
+            transform: scale(1.05);
+        }
+        .logo-icon {
+            font-size: 2rem;
+        }
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        nav a:hover {
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+        }
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .search-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-bar input {
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            outline: none;
+            width: 280px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .search-bar input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+        .search-bar i {
+            position: absolute;
+            left: 1rem;
+            color: var(--gray);
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark);
+            cursor: pointer;
+        }
+        /* Main Content */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+        }
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 5rem 0;
+            overflow: hidden;
+            margin-bottom: 3rem;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
+            z-index: -1;
+            border-radius: 1rem;
+        }
+        .hero-content {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-text {
+            flex: 1;
+        }
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--gray);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(37, 99, 235, 0.4);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .btn-secondary:hover {
+            background: rgba(37, 99, 235, 0.1);
+            transform: translateY(-3px);
+        }
+        .hero-image {
+            flex: 1;
+            position: relative;
+        }
+        .hero-image img {
+            width: 100%;
+            border-radius: 1rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transform: perspective(1000px) rotateY(-5deg);
+            animation: floatImage 6s ease-in-out infinite;
+        }
+        @keyframes floatImage {
+            0%, 100% { transform: perspective(1000px) rotateY(-5deg) translateY(0); }
+            50% { transform: perspective(1000px) rotateY(-5deg) translateY(-20px); }
+        }
+
+        /* New styles for the Vehicle Search Section */
+        .vehicle-search-section {
+            margin: 4rem 0;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, rgba(229, 231, 235, 0.5), rgba(248, 250, 252, 0.8));
+            border-radius: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vehicle-search-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://placehold.co/1600x900/e2e8f0/64748b?text=India+Vehicle+Background') no-repeat center center;
+            background-size: cover;
+            opacity: 0.1;
+            z-index: 1;
+        }
+
+        .search-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Ensure the INR symbol is displayed correctly */
+        .part-price::before {
+            content: '₹';
+        }
+
+        /* Responsive adjustments for the new section */
+        @media (max-width: 768px) {
+            .vehicle-search-section {
+                padding: 2rem 0;
+            }
+            .search-form {
+                padding: 1.5rem;
+            }
+            #search-results .section-title {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Dashboard Section */
+        .dashboard-section {
+            margin-bottom: 4rem;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            position: relative;
+            padding-bottom: 1rem;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+        /* Banner Behind Parts List */
+        .parts-banner {
+            position: relative;
+            margin-bottom: 2rem;
+            border-radius: 1rem;
+            overflow: hidden;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+        }
+        .banner-content {
+            text-align: center;
+            color: white;
+            z-index: 2;
+            padding: 2rem;
+        }
+        .banner-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        .banner-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            max-width: 600px;
+        }
+        .parts-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://placehold.co/1200x600/2563eb/ffffff?text=Spare+Parts+Catalog') no-repeat center center;
+            background-size: cover;
+            opacity: 0.3;
+            z-index: 1;
+        }
+        /* Parts Grid */
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .part-card {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        .part-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.2);
+        }
+        .part-image {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        .part-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .part-card:hover .part-image img {
+            transform: scale(1.1);
+        }
+        .part-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--success);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+        .part-visualizer {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .part-visualizer:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+        .part-content {
+            padding: 1.5rem;
+        }
+        .part-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        .part-category {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        .part-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .part-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .part-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .star {
+            color: #fbbf24;
+            font-size: 0.9rem;
+        }
+        .rating-count {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+        .part-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            border-radius: 0.5rem;
+        }
+        .btn-book {
+            background: var(--primary);
+            color: white;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-book:hover {
+            background: var(--primary-dark);
+        }
+        .btn-details {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        .btn-details:hover {
+            background: rgba(37, 99, 235, 0.1);
+        }
+        /* Features Section */
+        .features-section {
+            margin: 5rem 0;
+            position: relative;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.15);
+        }
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover .feature-icon {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        .feature-description {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+        /* How It Works Section */
+        .how-it-works {
+            margin: 5rem 0;
+            position: relative;
+        }
+        .steps-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            position: relative;
+        }
+        .steps-container::before {
+            content: '';
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            z-index: 1;
+        }
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            padding: 0 1.5rem;
+        }
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 1.5rem;
+            position: relative;
+            box-shadow: 0 5px 20px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+        }
+        .step:hover .step-number {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+        }
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        .step-description {
+            color: var(--gray);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 5rem 0 2rem;
+            margin-top: auto;
+        }
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+        .footer-column h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.75rem;
+        }
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--primary);
+        }
+        .footer-links {
+            list-style: none;
+        }
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .footer-links a:hover {
+            color: white;
+            transform: translateX(5px);
+        }
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        /* Responsive Design */
+/* ==============
+   MOBILE OPTIMIZATION
+   ============== */
+
+/* Tablet and smaller */
+@media (max-width: 1024px) {
+    .hero-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 2rem;
+    }
+    .hero-stats {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .steps-container {
+        flex-direction: column;
+        gap: 3rem;
+    }
+    .steps-container::before {
+        display: none;
+    }
+    .part-card {
+        transform: none !important;
+    }
+    .part-card:hover {
+        transform: translateY(-5px) !important;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.15) !important;
+    }
+}
+
+/* Mobile (Phones) */
+@media (max-width: 768px) {
+    :root {
+        font-size: 14px; /* Base font size for mobile */
+    }
+    .header-container {
+        padding: 0 1rem;
+        height: 70px;
+    }
+    .logo {
+        font-size: 1.5rem;
+    }
+    .logo-icon {
+        font-size: 1.5rem;
+    }
+    nav ul {
+        display: none;
+    }
+    .mobile-menu-btn {
+        display: block;
+    }
+    .search-bar input {
+        width: 180px;
+        padding: 0.6rem 1rem 0.6rem 2.25rem;
+        font-size: 0.85rem;
+    }
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+    }
+    main {
+        padding: 1.25rem;
+    }
+    .hero {
+        padding: 2.5rem 0;
+    }
+    .hero-title {
+        font-size: 2.25rem;
+        line-height: 1.3;
+    }
+    .hero-subtitle {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .stat-number {
+        font-size: 2rem;
+    }
+    .stat-label {
+        font-size: 0.8rem;
+    }
+    .section-title {
+        font-size: 1.75rem;
+    }
+    .section-title::after {
+        width: 60px;
+    }
+    .parts-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    .part-card {
+        border-radius: 0.75rem;
+    }
+    .part-image {
+        height: 180px;
+    }
+    .part-content {
+        padding: 1.25rem;
+    }
+    .part-title {
+        font-size: 1.1rem;
+    }
+    .part-price {
+        font-size: 1.25rem;
+    }
+    .btn-sm {
+        padding: 0.45rem 0.75rem;
+        font-size: 0.85rem;
+    }
+    .features-grid,
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    .feature-card {
+        padding: 2rem 1.5rem;
+    }
+    .feature-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+    .feature-title {
+        font-size: 1.25rem;
+    }
+    .step {
+        padding: 0 0.5rem;
+    }
+    .step-number {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+    .step-title {
+        font-size: 1.1rem;
+    }
+    .banner-title {
+        font-size: 1.75rem;
+    }
+    .banner-subtitle {
+        font-size: 1rem;
+    }
+    .parts-banner {
+        height: 160px;
+    }
+    footer {
+        padding: 3rem 0 1.5rem;
+    }
+    .footer-container {
+        padding: 0 1.25rem;
+    }
+    .copyright {
+        font-size: 0.85rem;
+        padding-top: 1.5rem;
+    }
+}
+
+/* Small Phones (e.g., iPhone SE, Galaxy S5) */
+@media (max-width: 480px) {
+    :root {
+        font-size: 13px;
+    }
+    .header-container {
+        height: 60px;
+    }
+    .logo {
+        font-size: 1.3rem;
+    }
+    .search-bar input {
+        width: 140px;
+        font-size: 0.8rem;
+    }
+    main {
+        padding: 1rem;
+    }
+    .hero {
+        padding: 2rem 0;
+    }
+    .hero-title {
+        font-size: 1.8rem;
+    }
+    .hero-subtitle {
+        font-size: 0.95rem;
+    }
+    .cta-buttons {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .section-title {
+        font-size: 1.5rem;
+    }
+    .parts-grid {
+        gap: 1.25rem;
+    }
+    .part-image {
+        height: 160px;
+    }
+    .part-content {
+        padding: 1rem;
+    }
+    .part-title {
+        font-size: 1rem;
+    }
+    .part-category {
+        font-size: 0.85rem;
+    }
+    .part-price {
+        font-size: 1.1rem;
+    }
+    .btn-sm {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.8rem;
+    }
+    .feature-card {
+        padding: 1.75rem 1.25rem;
+    }
+    .feature-title {
+        font-size: 1.15rem;
+    }
+    .feature-description {
+        font-size: 0.9rem;
+    }
+    .step-number {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+    }
+    .step-title {
+        font-size: 1rem;
+    }
+    .step-description {
+        font-size: 0.85rem;
+    }
+    .parts-banner {
+        height: 140px;
+    }
+    .banner-title {
+        font-size: 1.5rem;
+    }
+    .banner-subtitle {
+        font-size: 0.9rem;
+    }
+    footer {
+        padding: 2.5rem 0 1.25rem;
+    }
+    .footer-column h3 {
+        font-size: 1.25rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- 3D Background Animation -->
+    <div class="background-animation">
+        <div class="grid" id="grid"></div>
+    </div>
+    <div class="floating-shapes" id="floatingShapes"></div>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo">
+                <i class="fas fa-car logo-icon"></i>
+                AutoForge
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active">Dashboard</a></li>
+                    <li><a href="#">Search Parts</a></li>
+                    <li><a href="#">My Bookings</a></li>
+                    <li><a href="#">Community</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search for parts...">
+                </div>
+                <div class="user-avatar">U</div>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <div class="hero-text animate-fadeInUp">
+                    <h1 class="hero-title">Get the right parts, right now</h1>
+                    <p class="hero-subtitle">Order from all your wholesale auto parts and tire suppliers in one lookup. Save time, make more money, and win customers with our advanced automobile management system.</p>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">225+</div>
+                            <div class="stat-label">Parts Suppliers</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">15M+</div>
+                            <div class="stat-label">Parts Available</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">30K+</div>
+                            <div class="stat-label">Supplier Locations</div>
+                        </div>
+                    </div>
+                    <div class="cta-buttons">
+                        <a href="#" class="btn btn-primary">
+                            <i class="fas fa-rocket"></i> Get Started Free
+                        </a>
+                        <a href="#" class="btn btn-secondary">
+                            <i class="fas fa-play-circle"></i> Watch Demo
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-image animate-fadeInUp" style="animation-delay: 0.3s;">
+                    <img src="https://placehold.co/600x400/2563eb/ffffff?text=Auto+Parts+Management" alt="Auto Parts Management">
+                </div>
+            </div>
+        </section>
+
+        <!-- Vehicle-Specific Parts & Service Search Section -->
+        <section class="vehicle-search-section">
+            <div class="section-container" style="max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 2;">
+                <h2 class="section-title" style="text-align: center; font-size: 2.8rem; margin-bottom: 2.5rem; color: var(--dark); position: relative; display: inline-block;">Find Parts & Services for Your Vehicle</h2>
+                <p style="text-align: center; color: var(--gray); margin-bottom: 3rem; font-size: 1.1rem; max-width: 800px; margin-left: auto; margin-right: auto;">Search for genuine spare parts or book a service for any car or bike in India. Prices shown in ₹ (INR).</p>
+
+                <!-- Search Form -->
+                <div class="search-form" style="background: white; padding: 2.5rem; border-radius: 1.5rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); margin-bottom: 3rem;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                        <!-- Vehicle Type -->
+                        <div>
+                            <label for="vehicle-type" style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--dark);">Vehicle Type</label>
+                            <select id="vehicle-type" class="search-select" style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 0.75rem; font-size: 1rem; outline: none; transition: border-color 0.3s ease;">
+                                <option value="">Select Type (Car/Bike)</option>
+                                <option value="car">Car</option>
+                                <option value="bike">Bike</option>
+                            </select>
+                        </div>
+                        <!-- Brand -->
+                        <div>
+                            <label for="vehicle-brand" style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--dark);">Brand</label>
+                            <select id="vehicle-brand" class="search-select" style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 0.75rem; font-size: 1rem; outline: none; transition: border-color 0.3s ease;">
+                                <option value="">Select Brand</option>
+                                <!-- Popular Indian Brands -->
+                                <optgroup label="Cars">
+                                    <option value="maruti">Maruti Suzuki</option>
+                                    <option value="hyundai">Hyundai</option>
+                                    <option value="tata">Tata Motors</option>
+                                    <option value="mahindra">Mahindra</option>
+                                    <option value="toyota">Toyota</option>
+                                    <option value="honda">Honda</option>
+                                    <option value="kia">Kia</option>
+                                    <option value="renault">Renault</option>
+                                    <option value="nissan">Nissan</option>
+                                    <option value="skoda">Skoda</option>
+                                </optgroup>
+                                <optgroup label="Bikes">
+                                    <option value="hero">Hero</option>
+                                    <option value="honda-bike">Honda</option>
+                                    <option value="bajaj">Bajaj</option>
+                                    <option value="royal-enfield">Royal Enfield</option>
+                                    <option value="yamaha">Yamaha</option>
+                                    <option value="suzuki-bike">Suzuki</option>
+                                    <option value="ktm">KTM</option>
+                                    <option value="tvs">TVS</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <!-- Model -->
+                        <div>
+                            <label for="vehicle-model" style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--dark);">Model</label>
+                            <select id="vehicle-model" class="search-select" style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 0.75rem; font-size: 1rem; outline: none; transition: border-color 0.3s ease;" disabled>
+                                <option value="">Select Brand First</option>
+                            </select>
+                        </div>
+                        <!-- Year -->
+                        <div>
+                            <label for="vehicle-year" style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--dark);">Year</label>
+                            <select id="vehicle-year" class="search-select" style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 0.75rem; font-size: 1rem; outline: none; transition: border-color 0.3s ease;" disabled>
+                                <option value="">Select Model First</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <button id="search-parts-btn" class="btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1.1rem; border-radius: 0.75rem;" disabled>
+                            <i class="fas fa-search"></i> Search Spare Parts
+                        </button>
+                        <button id="book-service-btn" class="btn btn-secondary" style="padding: 0.85rem 2rem; font-size: 1.1rem; border-radius: 0.75rem;" disabled>
+                            <i class="fas fa-wrench"></i> Book a Service
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Placeholder (Initially Hidden) -->
+                <div id="search-results" style="display: none;">
+                    <h3 class="section-title" style="font-size: 2rem; margin-bottom: 2rem;">Search Results for <span id="result-vehicle-name">Your Vehicle</span></h3>
+                    <div class="parts-grid" id="dynamic-parts-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;">
+                        <!-- Results will be dynamically populated here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">Spare Parts Catalog</h2>
+                <div class="filters">
+                    <select class="btn btn-secondary" style="background: white;">
+                        <option>All Categories</option>
+                        <option>Engine Parts</option>
+                        <option>Brake Systems</option>
+                        <option>Electrical</option>
+                        <option>Suspension</option>
+                        <option>Exhaust</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Banner Behind Parts List -->
+            <div class="parts-banner">
+                <div class="banner-content">
+                    <h3 class="banner-title">Complete Parts Inventory</h3>
+                    <p class="banner-subtitle">Browse our comprehensive catalog of over 15 million auto parts from 225+ trusted suppliers. Find exactly what you need with our AI-powered search.</p>
+                    <a href="#" class="btn btn-primary" style="background: white; color: var(--primary);">
+                        <i class="fas fa-search"></i> Search All Parts
+                    </a>
+                </div>
+            </div>
+            <!-- Parts Grid -->
+            <div class="parts-grid">
+                <!-- Part Card 1 -->
+                <div class="part-card animate-fadeInUp" style="animation-delay: 0.1s;">
+                    <div class="part-image">
+                        <img src="https://placehold.co/300x200/2563eb/ffffff?text=Brake+Pads" alt="Brake Pads">
+                        <div class="part-badge">Best Seller</div>
+                        <div class="part-visualizer">
+                            <i class="fas fa-glasses"></i>
+                        </div>
+                    </div>
+                    <div class="part-content">
+                        <h3 class="part-title">Premium Brake Pads</h3>
+                        <p class="part-category">Brake System</p>
+                        <div class="part-meta">
+                            <div class="part-price">89.99</div>
+                            <div class="part-rating">
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star-half-alt star"></i>
+                                <span class="rating-count">(245)</span>
+                            </div>
+                        </div>
+                        <div class="part-actions">
+                            <button class="btn-sm btn-book">
+                                <i class="fas fa-shopping-cart"></i> Book Now
+                            </button>
+                            <button class="btn-sm btn-details">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Part Card 2 -->
+                <div class="part-card animate-fadeInUp" style="animation-delay: 0.2s;">
+                    <div class="part-image">
+                        <img src="https://placehold.co/300x200/2563eb/ffffff?text=Air+Filter" alt="Air Filter">
+                        <div class="part-badge">New Arrival</div>
+                        <div class="part-visualizer">
+                            <i class="fas fa-glasses"></i>
+                        </div>
+                    </div>
+                    <div class="part-content">
+                        <h3 class="part-title">High-Flow Air Filter</h3>
+                        <p class="part-category">Engine Parts</p>
+                        <div class="part-meta">
+                            <div class="part-price">45.50</div>
+                            <div class="part-rating">
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="far fa-star star"></i>
+                                <span class="rating-count">(189)</span>
+                            </div>
+                        </div>
+                        <div class="part-actions">
+                            <button class="btn-sm btn-book">
+                                <i class="fas fa-shopping-cart"></i> Book Now
+                            </button>
+                            <button class="btn-sm btn-details">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Part Card 3 -->
+                <div class="part-card animate-fadeInUp" style="animation-delay: 0.3s;">
+                    <div class="part-image">
+                        <img src="https://placehold.co/300x200/2563eb/ffffff?text=Oil+Filter" alt="Oil Filter">
+                        <div class="part-visualizer">
+                            <i class="fas fa-glasses"></i>
+                        </div>
+                    </div>
+                    <div class="part-content">
+                        <h3 class="part-title">Synthetic Oil Filter</h3>
+                        <p class="part-category">Engine Parts</p>
+                        <div class="part-meta">
+                            <div class="part-price">24.99</div>
+                            <div class="part-rating">
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <span class="rating-count">(312)</span>
+                            </div>
+                        </div>
+                        <div class="part-actions">
+                            <button class="btn-sm btn-book">
+                                <i class="fas fa-shopping-cart"></i> Book Now
+                            </button>
+                            <button class="btn-sm btn-details">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Part Card 4 -->
+                <div class="part-card animate-fadeInUp" style="animation-delay: 0.4s;">
+                    <div class="part-image">
+                        <img src="https://placehold.co/300x200/2563eb/ffffff?text=Battery" alt="Battery">
+                        <div class="part-badge">Top Rated</div>
+                        <div class="part-visualizer">
+                            <i class="fas fa-glasses"></i>
+                        </div>
+                    </div>
+                    <div class="part-content">
+                        <h3 class="part-title">Premium Car Battery</h3>
+                        <p class="part-category">Electrical System</p>
+                        <div class="part-meta">
+                            <div class="part-price">189.99</div>
+                            <div class="part-rating">
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star-half-alt star"></i>
+                                <span class="rating-count">(423)</span>
+                            </div>
+                        </div>
+                        <div class="part-actions">
+                            <button class="btn-sm btn-book">
+                                <i class="fas fa-shopping-cart"></i> Book Now
+                            </button>
+                            <button class="btn-sm btn-details">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Part Card 5 -->
+                <div class="part-card animate-fadeInUp" style="animation-delay: 0.5s;">
+                    <div class="part-image">
+                        <img src="https://placehold.co/300x200/2563eb/ffffff?text=Headlight" alt="Headlight">
+                        <div class="part-visualizer">
+                            <i class="fas fa-glasses"></i>
+                        </div>
+                    </div>
+                    <div class="part-content">
+                        <h3 class="part-title">LED Headlight Bulbs</h3>
+                        <p class="part-category">Lighting System</p>
+                        <div class="part-meta">
+                            <div class="part-price">65.00</div>
+                            <div class="part-rating">
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="far fa-star star"></i>
+                                <span class="rating-count">(156)</span>
+                            </div>
+                        </div>
+                        <div class="part-actions">
+                            <button class="btn-sm btn-book">
+                                <i class="fas fa-shopping-cart"></i> Book Now
+                            </button>
+                            <button class="btn-sm btn-details">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Part Card 6 -->
+                <div class="part-card animate-fadeInUp" style="animation-delay: 0.6s;">
+                    <div class="part-image">
+                        <img src="https://placehold.co/300x200/2563eb/ffffff?text=Wiper+Blades" alt="Wiper Blades">
+                        <div class="part-badge">On Sale</div>
+                        <div class="part-visualizer">
+                            <i class="fas fa-glasses"></i>
+                        </div>
+                    </div>
+                    <div class="part-content">
+                        <h3 class="part-title">All-Season Wiper Blades</h3>
+                        <p class="part-category">Exterior Parts</p>
+                        <div class="part-meta">
+                            <div class="part-price">32.99</div>
+                            <div class="part-rating">
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <i class="fas fa-star star"></i>
+                                <span class="rating-count">(289)</span>
+                            </div>
+                        </div>
+                        <div class="part-actions">
+                            <button class="btn-sm btn-book">
+                                <i class="fas fa-shopping-cart"></i> Book Now
+                            </button>
+                            <button class="btn-sm btn-details">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Features Section -->
+        <section class="features-section">
+            <h2 class="section-title">Why Choose AutoForge?</h2>
+            <div class="features-grid">
+                <div class="feature-card animate-fadeInUp" style="animation-delay: 0.1s;">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="feature-title">Save Time</h3>
+                    <p class="feature-description">Order parts from multiple suppliers with a single click. Save an average of 15 minutes per repair order.</p>
+                </div>
+                <div class="feature-card animate-fadeInUp" style="animation-delay: 0.2s;">
+                    <div class="feature-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h3 class="feature-title">Make More Money</h3>
+                    <p class="feature-description">Get parts faster, turn bays quicker, and increase your shop's revenue with efficient parts management.</p>
+                </div>
+                <div class="feature-card animate-fadeInUp" style="animation-delay: 0.3s;">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="feature-title">Win Customers</h3>
+                    <p class="feature-description">Repair vehicles faster for happier customers and build long-term relationships with superior service.</p>
+                </div>
+            </div>
+        </section>
+        <!-- How It Works Section -->
+        <section class="how-it-works">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps-container">
+                <div class="step animate-fadeInUp" style="animation-delay: 0.1s;">
+                    <div class="step-number">1</div>
+                    <h3 class="step-title">Connect Suppliers</h3>
+                    <p class="step-description">Connect to your parts suppliers with just a few clicks. Access over 225 suppliers across 30,000+ locations.</p>
+                </div>
+                <div class="step animate-fadeInUp" style="animation-delay: 0.2s;">
+                    <div class="step-number">2</div>
+                    <h3 class="step-title">Search & Compare</h3>
+                    <p class="step-description">Quickly search for parts by name, keyword, or job. Use our interactive diagrams for precise part identification.</p>
+                </div>
+                <div class="step animate-fadeInUp" style="animation-delay: 0.3s;">
+                    <div class="step-number">3</div>
+                    <h3 class="step-title">Add to Cart</h3>
+                    <p class="step-description">Add parts from multiple suppliers to a single cart. Compare prices, availability, and delivery times.</p>
+                </div>
+                <div class="step animate-fadeInUp" style="animation-delay: 0.4s;">
+                    <div class="step-number">4</div>
+                    <h3 class="step-title">One-Click Ordering</h3>
+                    <p class="step-description">Place your order to multiple suppliers with one click. Track deliveries and manage inventory seamlessly.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3>AutoForge</h3>
+                    <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 1.5rem;">Your trusted partner for automobile management and spare parts booking. Join 25,000+ automotive repair shops that have found a better way to order parts.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Dashboard</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Parts Search</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> My Bookings</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Community Forum</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Maintenance Blog</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Help Center</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Contact Us</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Returns & Refunds</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Shipping Info</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> FAQs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-map-marker-alt"></i> 123 Auto Street, Detroit, MI 48201</a></li>
+                        <li><a href="#"><i class="fas fa-phone"></i> (555) 123-4567</a></li>
+                        <li><a href="#"><i class="fas fa-envelope"></i> info@autoforge.com</a></li>
+                        <li><a href="#"><i class="fas fa-clock"></i> Mon-Fri: 8AM - 6PM</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 AutoForge. All rights reserved. | Trusted by 25,000+ automotive repair shops</p>
+            </div>
+        </div>
+    </footer>
+    <script>
+        // Create 3D Grid Background
+        document.addEventListener('DOMContentLoaded', function() {
+            const grid = document.getElementById('grid');
+            const floatingShapes = document.getElementById('floatingShapes');
+            // Create grid lines
+            for (let i = 0; i < 20; i++) {
+                const line = document.createElement('div');
+                line.className = 'grid-line';
+                line.style.top = `${i * 5}%`;
+                line.style.opacity = '0.3';
+                grid.appendChild(line);
+                const horizontalLine = document.createElement('div');
+                horizontalLine.className = 'grid-line-horizontal';
+                horizontalLine.style.left = `${i * 5}%`;
+                horizontalLine.style.opacity = '0.3';
+                grid.appendChild(horizontalLine);
+            }
+            // Create floating shapes
+            for (let i = 0; i < 15; i++) {
+                const shape = document.createElement('div');
+                shape.className = 'shape';
+                shape.style.width = `${Math.random() * 300 + 100}px`;
+                shape.style.height = shape.style.width;
+                shape.style.top = `${Math.random() * 100}%`;
+                shape.style.left = `${Math.random() * 100}%`;
+                shape.style.animationDelay = `${Math.random() * 15}s`;
+                shape.style.animationDuration = `${Math.random() * 10 + 15}s`;
+                floatingShapes.appendChild(shape);
+            }
+            // Add parallax effect on mouse move
+            document.addEventListener('mousemove', function(e) {
+                const mouseX = e.clientX / window.innerWidth;
+                const mouseY = e.clientY / window.innerHeight;
+                grid.style.transform = `rotateX(${15 - mouseY * 10}deg) rotateY(${mouseX * 20 - 10}deg)`;
+            });
+            // Add hover effect to part cards for 3D tilt
+            const partCards = document.querySelectorAll('.part-card');
+            partCards.forEach(card => {
+                card.addEventListener('mousemove', function(e) {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateY = ((x - centerX) / centerX) * 10;
+                    const rotateX = ((centerY - y) / centerY) * 10;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+                });
+                card.addEventListener('mouseleave', function() {
+                    card.style.transform = 'translateY(-10px) rotateX(5deg)';
+                });
+            });
+            // Add scroll animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-fadeInUp');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            document.querySelectorAll('.feature-card, .step, .part-card').forEach(el => {
+                el.classList.remove('animate-fadeInUp');
+                observer.observe(el);
+            });
+            // Visualizer modal functionality
+            const visualizers = document.querySelectorAll('.part-visualizer');
+            visualizers.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const partName = this.closest('.part-card').querySelector('.part-title').textContent;
+                    alert(`3D/AR Visualizer for ${partName}
+In a full implementation, this would launch an interactive 3D model viewer allowing you to examine the part from all angles.`);
+                });
+            });
+            // Search functionality
+            const searchInput = document.querySelector('.search-bar input');
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                const partCards = document.querySelectorAll('.part-card');
+                partCards.forEach(card => {
+                    const title = card.querySelector('.part-title').textContent.toLowerCase();
+                    const category = card.querySelector('.part-category').textContent.toLowerCase();
+                    if (title.includes(query) || category.includes(query)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+
+            // New JavaScript for Vehicle Search Section
+
+            // A sample database of Indian vehicles and their parts.
+            // In a real application, this would be fetched from a server API.
+            const vehicleDatabase = {
+                car: {
+                    maruti: {
+                        "Swift": {
+                            "2020-2023": [
+                                { name: "Front Bumper", price: 4500, category: "Body", image: "https://placehold.co/300x200/4ade80/ffffff?text=Swift+Bumper", rating: 4.5, reviews: 89 },
+                                { name: "Air Filter", price: 350, category: "Engine", image: "https://placehold.co/300x200/4ade80/ffffff?text=Swift+Air+Filter", rating: 4.8, reviews: 156 },
+                                { name: "Headlight Assembly (LH)", price: 2800, category: "Lighting", image: "https://placehold.co/300x200/4ade80/ffffff?text=Swift+Headlight", rating: 4.2, reviews: 67 }
+                            ],
+                            "2017-2019": [
+                                { name: "Rear Wiper Blade", price: 450, category: "Exterior", image: "https://placehold.co/300x200/fbbf24/ffffff?text=Swift+Wiper", rating: 4.0, reviews: 112 },
+                                { name: "Engine Oil (5W-30, 5L)", price: 2200, category: "Fluids", image: "https://placehold.co/300x200/fbbf24/ffffff?text=Swift+Engine+Oil", rating: 4.9, reviews: 302 }
+                            ]
+                        },
+                        "Baleno": {
+                            "2021-2024": [
+                                { name: "Alloy Wheel", price: 6500, category: "Wheels", image: "https://placehold.co/300x200/60a5fa/ffffff?text=Baleno+Wheel", rating: 4.7, reviews: 78 },
+                                { name: "Cabin Air Filter", price: 550, category: "AC System", image: "https://placehold.co/300x200/60a5fa/ffffff?text=Baleno+Filter", rating: 4.6, reviews: 95 }
+                            ]
+                        }
+                    },
+                    hyundai: {
+                        "Creta": {
+                            "2020-2023": [
+                                { name: "LED Taillight", price: 5200, category: "Lighting", image: "https://placehold.co/300x200/ec4899/ffffff?text=Creta+Taillight", rating: 4.4, reviews: 134 },
+                                { name: "Brake Pads (Front)", price: 1800, category: "Brake", image: "https://placehold.co/300x200/ec4899/ffffff?text=Creta+Brake+Pad", rating: 4.8, reviews: 201 }
+                            ]
+                        },
+                        "i20": {
+                            "2021-2024": [
+                                { name: "Steering Wheel Cover", price: 850, category: "Interior", image: "https://placehold.co/300x200/8b5cf6/ffffff?text=i20+Steering", rating: 4.3, reviews: 56 },
+                                { name: "Spark Plug (Set of 4)", price: 1200, category: "Engine", image: "https://placehold.co/300x200/8b5cf6/ffffff?text=i20+Spark+Plug", rating: 4.7, reviews: 178 }
+                            ]
+                        }
+                    }
+                },
+                bike: {
+                    "royal-enfield": {
+                        "Classic 350": {
+                            "2021-2024": [
+                                { name: "Saddle (Seat)", price: 3200, category: "Comfort", image: "https://placehold.co/300x200/f59e0b/ffffff?text=RE+Seat", rating: 4.6, reviews: 145 },
+                                { name: "Air Filter", price: 420, category: "Engine", image: "https://placehold.co/300x200/f59e0b/ffffff?text=RE+Air+Filter", rating: 4.5, reviews: 203 }
+                            ]
+                        },
+                        "Meteor 350": {
+                            "2020-2023": [
+                                { name: "Handlebar Grip (Pair)", price: 650, category: "Controls", image: "https://placehold.co/300x200/ef4444/ffffff?text=Meteor+Grip", rating: 4.2, reviews: 89 },
+                                { name: "Engine Guard", price: 2800, category: "Protection", image: "https://placehold.co/300x200/ef4444/ffffff?text=Meteor+Guard", rating: 4.8, reviews: 112 }
+                            ]
+                        }
+                    },
+                    hero: {
+                        "Splendor Plus": {
+                            "2018-2023": [
+                                { name: "Headlight Bulb", price: 150, category: "Lighting", image: "https://placehold.co/300x200/10b981/ffffff?text=Splendor+Bulb", rating: 4.0, reviews: 342 },
+                                { name: "Clutch Cable", price: 280, category: "Transmission", image: "https://placehold.co/300x200/10b981/ffffff?text=Splendor+Cable", rating: 4.3, reviews: 278 }
+                            ]
+                        }
+                    }
+                }
+            };
+
+            // Populate Model Dropdown based on selected Brand
+            document.getElementById('vehicle-brand').addEventListener('change', function() {
+                const vehicleType = document.getElementById('vehicle-type').value;
+                const brand = this.value;
+                const modelSelect = document.getElementById('vehicle-model');
+                const yearSelect = document.getElementById('vehicle-year');
+                const searchPartsBtn = document.getElementById('search-parts-btn');
+                const bookServiceBtn = document.getElementById('book-service-btn');
+
+                // Reset and disable subsequent dropdowns
+                modelSelect.innerHTML = '<option value="">Select Model</option>';
+                modelSelect.disabled = true;
+                yearSelect.innerHTML = '<option value="">Select Year</option>';
+                yearSelect.disabled = true;
+                searchPartsBtn.disabled = true;
+                bookServiceBtn.disabled = true;
+
+                if (!vehicleType || !brand) return;
+
+                // Enable Model dropdown and populate it
+                modelSelect.disabled = false;
+                const models = vehicleDatabase[vehicleType][brand] || {};
+                for (const modelName in models) {
+                    const option = document.createElement('option');
+                    option.value = modelName;
+                    option.textContent = modelName;
+                    modelSelect.appendChild(option);
+                }
+            });
+
+            // Populate Year Dropdown based on selected Model
+            document.getElementById('vehicle-model').addEventListener('change', function() {
+                const vehicleType = document.getElementById('vehicle-type').value;
+                const brand = document.getElementById('vehicle-brand').value;
+                const model = this.value;
+                const yearSelect = document.getElementById('vehicle-year');
+                const searchPartsBtn = document.getElementById('search-parts-btn');
+                const bookServiceBtn = document.getElementById('book-service-btn');
+
+                yearSelect.innerHTML = '<option value="">Select Year</option>';
+                yearSelect.disabled = true;
+                searchPartsBtn.disabled = true;
+                bookServiceBtn.disabled = true;
+
+                if (!vehicleType || !brand || !model) return;
+
+                yearSelect.disabled = false;
+                const years = vehicleDatabase[vehicleType][brand][model] || [];
+                for (const yearRange of Object.keys(years)) {
+                    const option = document.createElement('option');
+                    option.value = yearRange;
+                    option.textContent = yearRange;
+                    yearSelect.appendChild(option);
+                }
+            });
+
+            // Enable Search Buttons when Year is selected
+            document.getElementById('vehicle-year').addEventListener('change', function() {
+                const searchPartsBtn = document.getElementById('search-parts-btn');
+                const bookServiceBtn = document.getElementById('book-service-btn');
+                searchPartsBtn.disabled = !this.value;
+                bookServiceBtn.disabled = !this.value;
+            });
+
+            // Handle "Search Spare Parts" Button Click
+            document.getElementById('search-parts-btn').addEventListener('click', function() {
+                const vehicleType = document.getElementById('vehicle-type').value;
+                const brand = document.getElementById('vehicle-brand').value;
+                const model = document.getElementById('vehicle-model').value;
+                const year = document.getElementById('vehicle-year').value;
+
+                if (!vehicleType || !brand || !model || !year) {
+                    alert('Please select all vehicle details.');
+                    return;
+                }
+
+                const parts = vehicleDatabase[vehicleType][brand][model][year] || [];
+                const resultsContainer = document.getElementById('search-results');
+                const dynamicGrid = document.getElementById('dynamic-parts-grid');
+                const resultVehicleName = document.getElementById('result-vehicle-name');
+
+                // Update the heading
+                resultVehicleName.textContent = `${brand} ${model} (${year})`;
+
+                // Clear previous results
+                dynamicGrid.innerHTML = '';
+
+                if (parts.length === 0) {
+                    dynamicGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; font-size: 1.2rem; color: var(--gray);">No parts found for this vehicle.</p>';
+                } else {
+                    // Populate the grid with part cards
+                    parts.forEach(part => {
+                        const partCard = document.createElement('div');
+                        partCard.className = 'part-card';
+                        partCard.style.opacity = 0;
+                        partCard.style.transform = 'translateY(20px)';
+                        partCard.innerHTML = `
+                            <div class="part-image">
+                                <img src="${part.image}" alt="${part.name}">
+                                <div class="part-visualizer">
+                                    <i class="fas fa-glasses"></i>
+                                </div>
+                            </div>
+                            <div class="part-content">
+                                <h3 class="part-title">${part.name}</h3>
+                                <p class="part-category">${part.category}</p>
+                                <div class="part-meta">
+                                    <div class="part-price">${part.price.toLocaleString('en-IN')}</div>
+                                    <div class="part-rating">
+                                        ${'★'.repeat(Math.floor(part.rating))}${part.rating % 1 ? '½' : ''}${'☆'.repeat(5 - Math.ceil(part.rating))}
+                                        <span class="rating-count">(${part.reviews})</span>
+                                    </div>
+                                </div>
+                                <div class="part-actions">
+                                    <button class="btn-sm btn-book">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                    <button class="btn-sm btn-details">
+                                        Book Service
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        dynamicGrid.appendChild(partCard);
+
+                        // Trigger animation
+                        setTimeout(() => {
+                            partCard.style.opacity = 1;
+                            partCard.style.transform = 'translateY(0)';
+                        }, 50);
+                    });
+                }
+
+                // Show the results section
+                resultsContainer.style.display = 'block';
+
+                // Scroll to results
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            // Handle "Book a Service" Button Click
+            document.getElementById('book-service-btn').addEventListener('click', function() {
+                const vehicleType = document.getElementById('vehicle-type').value;
+                const brand = document.getElementById('vehicle-brand').value;
+                const model = document.getElementById('vehicle-model').value;
+                const year = document.getElementById('vehicle-year').value;
+
+                alert(`Service Booking Initiated for:\n${brand} ${model} (${year})\n\nIn a full implementation, this would redirect you to a service booking calendar with authorized service centers near you.`);
+            });
+
+            // Add event listeners to the dynamically created "Add to Cart" and "Book Service" buttons
+            document.getElementById('dynamic-parts-grid').addEventListener('click', function(e) {
+                if (e.target.closest('.btn-book')) {
+                    const partName = e.target.closest('.part-card').querySelector('.part-title').textContent;
+                    alert(`'${partName}' has been added to your cart.`);
+                }
+                if (e.target.closest('.btn-details')) {
+                    const partName = e.target.closest('.part-card').querySelector('.part-title').textContent;
+                    alert(`Service booking for '${partName}' has been initiated.`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
